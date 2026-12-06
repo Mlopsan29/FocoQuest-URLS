@@ -1,0 +1,11 @@
+{# Contenido del for de temarios (variable: temario) #}
+<div class="tarjeta">
+    <h5>Temario: {{ temario.nombre }}</h5>
+    <ul>
+        <li>Descripción: {{ temario.descripcion|default:"-"|truncatechars:100 }}</li>
+        <li>Color: {{ temario.color }}</li>
+        <li>Fecha de examen: {{ temario.fecha_examen|date:"d/m/Y"|default:"-" }}</li>
+        <li>Horas objetivo: {{ temario.horas_objetivo|floatformat:1 }}</li>
+        <li>Activo: {{ temario.activa|yesno:"Sí,No" }}</li>
+    </ul>
+</div>

@@ -1,0 +1,20 @@
+{# Contenido del for de logros obtenidos (variable: obtencion) #}
+<div class="tarjeta">
+    <h5>Logro obtenido: {{ obtencion.logro.nombre }}</h5>
+    <ul>
+        <li>Fecha de obtención: {{ obtencion.fecha_obtencion|date:"d/m/Y H:i" }}</li>
+        <li>Progreso (%): {{ obtencion.progreso }}
+            {% if obtencion.progreso == 100 %}<strong class="destacado">(completado)</strong>{% endif %}
+        </li>
+        <li>Destacado: {{ obtencion.destacado|yesno:"Sí,No" }}</li>
+        <li>Notificado: {{ obtencion.notificado|yesno:"Sí,No" }}</li>
+    </ul>
+    <h5>Datos del logro</h5>
+    <ul>
+        <li>Código: {{ obtencion.logro.codigo }}</li>
+        <li>Nombre: {{ obtencion.logro.nombre }}</li>
+        <li>Descripción: {{ obtencion.logro.descripcion }}</li>
+        <li>XP de recompensa: {{ obtencion.logro.xp_recompensa }}</li>
+        <li>Icono: {{ obtencion.logro.icono_url|default:"-" }}</li>
+    </ul>
+</div>

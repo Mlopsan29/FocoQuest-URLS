@@ -1,0 +1,12 @@
+{# Datos de una Mascota. Se incluye con: include ... with mascota=... #}
+<ul>
+    <li>Etapa: {{ mascota.etapa }}
+        {% if mascota.etapa not in "Adulta Resplandeciente" %}(en crecimiento){% endif %}
+    </li>
+    <li>Energía: {{ mascota.energia }}
+        {% if mascota.energia <= 30 %}<strong class="destacado">¡Tiene poca energía!</strong>{% endif %}
+    </li>
+    <li>Color: {{ mascota.color|upper }}</li>
+    <li>Fecha de adopción: {{ mascota.fecha_adopcion|date:"d/m/Y" }}</li>
+    <li>Activa: {{ mascota.activa|yesno:"Sí,No" }}</li>
+</ul>

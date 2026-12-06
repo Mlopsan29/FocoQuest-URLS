@@ -1,0 +1,16 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Psicólogos favoritos de los trabajadores · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Psicólogos favoritos de los trabajadores</h1>
+    <p>Trabajadores ordenados por apellido, con sus psicólogos favoritos.</p>
+{% endblock %}
+
+{% block contenido %}
+    {% for trabajador in trabajadores %}
+        {% include 'parciales/trabajador_favoritos.html' %}
+    {% empty %}
+        <p class="vacio">No hay trabajadores.</p>
+    {% endfor %}
+{% endblock %}

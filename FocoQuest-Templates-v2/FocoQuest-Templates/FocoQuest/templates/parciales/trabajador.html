@@ -1,0 +1,15 @@
+{# Ficha de un trabajador (datos y usuario). Se incluye con: include ... with trabajador=... #}
+<h3>Datos del trabajador</h3>
+<ul>
+    <li>Objetivo: {{ trabajador.objetivo }}</li>
+    <li>Fecha de nacimiento: {{ trabajador.fecha_nacimiento|date:"d/m/Y"|default:"-" }}</li>
+    <li>Biografía: {{ trabajador.biografia|default:"-"|truncatechars:120 }}</li>
+    <li>Acepta tratamiento de salud: {{ trabajador.acepta_tratamiento_salud|yesno:"Sí,No" }}</li>
+    <li>Último día activo: {{ trabajador.ultimo_dia_activo|date:"d/m/Y"|default:"-" }}</li>
+</ul>
+{% if trabajador.user %}
+    <h4>Usuario (OneToOne)</h4>
+    {% include 'parciales/usuario_datos.html' with usuario=trabajador.user %}
+{% else %}
+    <p class="vacio">Sin cuenta de usuario asociada.</p>
+{% endif %}

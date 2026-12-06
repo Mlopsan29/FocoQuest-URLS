@@ -1,0 +1,7 @@
+{# Contenido del for de especialidades (variable: esp) #}
+<h5>Especialidad {{ forloop.counter }}: {{ esp.nombre|capfirst }}</h5>
+<ul>
+    <li>Descripción: {{ esp.descripcion|default:"-" }}</li>
+    <li>Orden: {{ esp.orden }}</li>
+    <li>Activa: {{ esp.activa|yesno:"Sí,No" }}</li>
+</ul>

@@ -1,0 +1,15 @@
+{# Contenido del for de temarios de un estudiante (variable: temario) #}
+<div class="tarjeta {% if forloop.counter|divisibleby:2 %}par{% else %}impar{% endif %}">
+    <h2>{{ forloop.counter }}. {{ temario.nombre }}</h2>
+    <h3>Datos del temario</h3>
+    <ul>
+        <li>Nombre: {{ temario.nombre }}</li>
+        <li>Descripción: {{ temario.descripcion|default:"-" }}</li>
+        <li>Color: {{ temario.color }}</li>
+        <li>Fecha de examen: {{ temario.fecha_examen|date:"d/m/Y"|default:"-" }}</li>
+        <li>Horas objetivo: {{ temario.horas_objetivo|floatformat:1 }}</li>
+        <li>Activo: {{ temario.activa|yesno:"Sí,No" }}</li>
+    </ul>
+    <h3>Estudiante dueño del temario (ManyToOne)</h3>
+    {% include 'parciales/estudiante.html' with estudiante=temario.estudiante %}
+</div>

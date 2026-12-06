@@ -1,0 +1,23 @@
+{# Contenido del for de la URL 9 (variable: obtencion) #}
+<div class="tarjeta {% if forloop.counter|divisibleby:2 %}par{% else %}impar{% endif %}">
+    <h2>{{ forloop.counter }}. {{ obtencion.estudiante.user.username }} · {{ obtencion.progreso }} %</h2>
+    <h3>Datos de la obtención (tabla intermedia ObtencionLogro)</h3>
+    <ul>
+        <li>Fecha de obtención: {{ obtencion.fecha_obtencion|date:"d/m/Y H:i" }}</li>
+        <li>Progreso (%): {{ obtencion.progreso }}
+            {% if obtencion.progreso == 100 %}<strong class="destacado">(completado)</strong>{% endif %}
+        </li>
+        <li>Destacado: {{ obtencion.destacado|yesno:"Sí,No" }}</li>
+        <li>Notificado: {{ obtencion.notificado|yesno:"Sí,No" }}</li>
+    </ul>
+    <h3>Logro (ManyToOne)</h3>
+    <ul>
+        <li>Código: {{ obtencion.logro.codigo }}</li>
+        <li>Nombre: {{ obtencion.logro.nombre }}</li>
+        <li>Descripción: {{ obtencion.logro.descripcion }}</li>
+        <li>XP de recompensa: {{ obtencion.logro.xp_recompensa }}</li>
+        <li>Icono: {{ obtencion.logro.icono_url|default:"-" }}</li>
+    </ul>
+    <h3>Estudiante (ManyToOne)</h3>
+    {% include 'parciales/estudiante.html' with estudiante=obtencion.estudiante %}
+</div>

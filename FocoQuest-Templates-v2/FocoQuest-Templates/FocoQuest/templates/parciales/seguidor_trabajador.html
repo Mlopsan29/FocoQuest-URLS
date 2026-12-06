@@ -1,0 +1,5 @@
+{# Contenido del for de trabajadores seguidores (variable: tra) #}
+<div class="tarjeta">
+    <h5>Trabajador seguidor {{ forloop.counter }}: {{ tra.user.username }}</h5>
+    {% include 'parciales/trabajador.html' with trabajador=tra %}
+</div>

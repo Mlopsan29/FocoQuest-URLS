@@ -1,0 +1,13 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Error 404 · FocoQuest{% endblock %}
+
+{% block cabecera %}<h1>Error 404</h1>{% endblock %}
+
+{% block contenido %}
+    <div class="tarjeta">
+        <h2>Página no encontrada</h2>
+        <p>La página a la que intentas acceder no existe.</p>
+        <a href="{% url 'index' %}">Volver al inicio de FocoQuest</a>
+    </div>
+{% endblock %}

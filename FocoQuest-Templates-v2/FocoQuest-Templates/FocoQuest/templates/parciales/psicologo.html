@@ -1,0 +1,34 @@
+{# Ficha de un psicólogo (datos, usuario y especialidades). Se incluye con: include ... with psicologo=... #}
+<h3>Datos del psicólogo</h3>
+<ul>
+    <li>Nombre completo: {{ psicologo.nombre_completo|title }}</li>
+    <li>Nº de colegiado: {{ psicologo.numero_colegiado }}</li>
+    <li>Descripción: {{ psicologo.descripcion|truncatechars:150 }}</li>
+    <li>Email: {{ psicologo.email|lower|urlize }}</li>
+    <li>Teléfono:
+        {% if not psicologo.telefono %}-{% else %}{{ psicologo.telefono }}{% endif %}
+    </li>
+    <li>Web:
+        {% if psicologo.modalidad != "Presencial" %}{{ psicologo.web|default:"-"|urlize }}{% else %}{{ psicologo.web|default:"-" }}{% endif %}
+    </li>
+    <li>Modalidad: {{ psicologo.modalidad }}
+        {% if psicologo.modalidad == "Online" %}<span class="etiqueta">desde casa</span>{% endif %}
+    </li>
+    <li>Precio por sesión:
+        {% if psicologo.precio_sesion %}{{ psicologo.precio_sesion|floatformat:2 }} €{% else %}-{% endif %}
+        {% if psicologo.precio_sesion and psicologo.precio_sesion < 50 %}<strong class="destacado">(económico)</strong>{% endif %}
+    </li>
+    <li>Fecha de alta: {{ psicologo.fecha_alta|date:"d/m/Y" }} (hace {{ psicologo.fecha_alta|timesince }})</li>
+</ul>
+{% if psicologo.user %}
+    <h4>Cuenta de usuario del psicólogo (OneToOne)</h4>
+    {% include 'parciales/usuario_datos.html' with usuario=psicologo.user %}
+{% else %}
+    <p class="vacio">Sin cuenta de usuario asociada.</p>
+{% endif %}
+<h4>Especialidades (ManyToMany): {{ psicologo.especialidades.all|length }}</h4>
+{% for esp in psicologo.especialidades.all %}
+    {% include 'parciales/especialidad.html' %}
+{% empty %}
+    <p class="vacio">Sin especialidades.</p>
+{% endfor %}

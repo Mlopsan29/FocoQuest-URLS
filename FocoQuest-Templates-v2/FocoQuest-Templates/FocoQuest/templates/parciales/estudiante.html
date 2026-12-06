@@ -1,0 +1,37 @@
+{# Ficha completa de un estudiante (datos, usuario y mascota). Se incluye con: include ... with estudiante=... #}
+{# Con sin_mascota=True no se muestra la mascota (en la URL 2 no se carga y evitaría consultas extra) #}
+<h3>Datos del estudiante
+    {% if estudiante.nivel >= 8 and estudiante.racha_actual >= 10 %}<span class="etiqueta">nivel alto y gran racha</span>{% endif %}
+</h3>
+<ul>
+    <li>Objetivo: {{ estudiante.objetivo }}</li>
+    <li>Nivel: {{ estudiante.nivel }}
+        {% if estudiante.nivel >= 8 %}<strong class="destacado">(destacado)</strong>{% endif %}
+    </li>
+    <li>XP: {{ estudiante.xp }}</li>
+    <li>Racha actual: {{ estudiante.racha_actual }} día{{ estudiante.racha_actual|pluralize }}
+        {% if estudiante.racha_actual > estudiante.racha_maxima %}(¡nuevo récord!){% endif %}
+    </li>
+    <li>Racha máxima: {{ estudiante.racha_maxima }} día{{ estudiante.racha_maxima|pluralize }}</li>
+    <li>Último día activo: {{ estudiante.ultimo_dia_activo|date:"d/m/Y"|default:"-" }}</li>
+    <li>Fecha de nacimiento: {{ estudiante.fecha_nacimiento|date:"d/m/Y"|default:"-" }}</li>
+    <li>Biografía: {{ estudiante.biografia|default:"-"|truncatechars:120 }}</li>
+    <li>Hora de recordatorio: {{ estudiante.hora_recordatorio|time:"H:i"|default:"-" }}</li>
+    <li>Notificaciones push: {{ estudiante.notificaciones_push|yesno:"Sí,No" }}</li>
+    <li>Acepta tratamiento de salud: {{ estudiante.acepta_tratamiento_salud|yesno:"Sí,No" }}</li>
+    <li>Actualizado: {{ estudiante.actualizado|date:"d/m/Y H:i" }}</li>
+</ul>
+{% if estudiante.user %}
+    <h4>Usuario (OneToOne)</h4>
+    {% include 'parciales/usuario_datos.html' with usuario=estudiante.user %}
+{% else %}
+    <p class="vacio">Sin cuenta de usuario asociada.</p>
+{% endif %}
+{% if not sin_mascota %}
+    {% if estudiante.mascota %}
+        <h4>Mascota (OneToOne)</h4>
+        {% include 'parciales/mascota_datos.html' with mascota=estudiante.mascota %}
+    {% else %}
+        <p class="vacio">Este estudiante no tiene mascota.</p>
+    {% endif %}
+{% endif %}

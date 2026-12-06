@@ -1,0 +1,16 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Temarios de un estudiante · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Temarios del estudiante</h1>
+    <p>Estudiante nº {{ id_estudiante }} · {{ temarios|length }} temario{{ temarios|length|pluralize }}</p>
+{% endblock %}
+
+{% block contenido %}
+    {% for temario in temarios %}
+        {% include 'parciales/temario_estudiante.html' %}
+    {% empty %}
+        <p class="vacio">Este estudiante no existe o no tiene temarios.</p>
+    {% endfor %}
+{% endblock %}

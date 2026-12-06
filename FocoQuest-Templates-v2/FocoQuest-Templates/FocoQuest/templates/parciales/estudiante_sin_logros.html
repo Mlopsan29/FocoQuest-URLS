@@ -1,0 +1,11 @@
+{# Contenido del for de la URL 8 (variable: estudiante) #}
+<div class="tarjeta {% if forloop.counter|divisibleby:2 %}par{% else %}impar{% endif %}">
+    <h2>{{ forloop.counter }}. {{ estudiante.user.username }}</h2>
+    {% include 'parciales/estudiante.html' %}
+    <h4>Psicólogos favoritos (ManyToMany)</h4>
+    {% for psi in estudiante.psicologos_favoritos.all %}
+        {% include 'parciales/psicologo_favorito.html' %}
+    {% empty %}
+        <p class="vacio">No tiene psicólogos favoritos.</p>
+    {% endfor %}
+</div>

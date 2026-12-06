@@ -1,0 +1,14 @@
+{# Datos de un User. Se incluye con: include ... with usuario=... #}
+<ul>
+    <li>Nombre de usuario: {{ usuario.username }}</li>
+    <li>Nombre: {{ usuario.first_name|default:"-" }}</li>
+    <li>Apellidos: {{ usuario.last_name|default:"-" }}</li>
+    <li>Email: {{ usuario.email|default:"-"|lower|urlize }}</li>
+    <li>Fecha de alta: {{ usuario.date_joined|date:"d/m/Y H:i" }}</li>
+    <li>Último acceso: {{ usuario.last_login|date:"d/m/Y H:i"|default:"nunca" }}</li>
+    <li>Es staff: {{ usuario.is_staff|yesno:"Sí,No" }}</li>
+    <li>Es superusuario: {{ usuario.is_superuser|yesno:"Sí,No" }}</li>
+    <li>Activo: {{ usuario.is_active|yesno:"Sí,No" }}
+        {% if usuario.is_staff or usuario.is_superuser %}<span class="etiqueta">administración</span>{% endif %}
+    </li>
+</ul>

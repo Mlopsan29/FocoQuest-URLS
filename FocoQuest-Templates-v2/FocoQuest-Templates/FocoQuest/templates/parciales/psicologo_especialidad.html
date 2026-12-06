@@ -1,0 +1,17 @@
+{# Contenido del for de la URL 2 (variable: psicologo) #}
+<div class="tarjeta {% if forloop.counter|divisibleby:2 %}par{% else %}impar{% endif %}">
+    <h2>{{ forloop.counter }}. {{ psicologo.nombre_completo|title }}</h2>
+    {% include 'parciales/psicologo.html' %}
+    <h4>Estudiantes que lo tienen como favorito (ManyToMany inverso)</h4>
+    {% for est in psicologo.seguidores_estudiantes.all %}
+        {% include 'parciales/seguidor_estudiante.html' %}
+    {% empty %}
+        <p class="vacio">Ningún estudiante lo tiene como favorito.</p>
+    {% endfor %}
+    <h4>Trabajadores que lo tienen como favorito (ManyToMany inverso)</h4>
+    {% for tra in psicologo.seguidores_trabajadores.all %}
+        {% include 'parciales/seguidor_trabajador.html' %}
+    {% empty %}
+        <p class="vacio">Ningún trabajador lo tiene como favorito.</p>
+    {% endfor %}
+</div>

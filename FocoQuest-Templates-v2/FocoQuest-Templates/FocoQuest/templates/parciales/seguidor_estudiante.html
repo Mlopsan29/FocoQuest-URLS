@@ -1,0 +1,5 @@
+{# Contenido del for de estudiantes seguidores (variable: est) #}
+<div class="tarjeta">
+    <h5>Estudiante seguidor {{ forloop.counter }}: {{ est.user.username }}</h5>
+    {% include 'parciales/estudiante.html' with estudiante=est sin_mascota=True %}
+</div>

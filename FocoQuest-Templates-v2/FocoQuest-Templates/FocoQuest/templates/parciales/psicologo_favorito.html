@@ -1,0 +1,5 @@
+{# Contenido del for de psicólogos favoritos (variable: psi) #}
+<div class="tarjeta">
+    <h5>Psicólogo favorito {{ forloop.counter }}: {{ psi.nombre_completo|title }}</h5>
+    {% include 'parciales/psicologo.html' with psicologo=psi %}
+</div>

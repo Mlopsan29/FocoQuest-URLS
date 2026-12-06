@@ -1,0 +1,5 @@
+{# Contenido del for de psicólogos (variable: psicologo) #}
+<div class="tarjeta {% if forloop.counter|divisibleby:2 %}par{% else %}impar{% endif %}">
+    <h2>{{ forloop.counter }}. {{ psicologo.nombre_completo|title }} · {{ psicologo.precio_sesion|default:"sin precio" }}{% if psicologo.precio_sesion %} €{% endif %}</h2>
+    {% include 'parciales/psicologo.html' %}
+</div>

@@ -1,0 +1,16 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Ranking de estudiantes · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Ranking: top 3 de estudiantes por XP</h1>
+    <p>Los 3 estudiantes con más experiencia (XP).</p>
+{% endblock %}
+
+{% block contenido %}
+    {% for estudiante in estudiantes %}
+        {% include 'parciales/estudiante_ranking.html' %}
+    {% empty %}
+        <p class="vacio">No hay estudiantes.</p>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Psicólogos por modalidad y precio · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Psicólogos por modalidad y precio máximo</h1>
+    <p>Modalidad: <strong>{{ modalidad }}</strong> · Precio máximo por sesión: <strong>{{ precio_maximo }} €</strong></p>
+{% endblock %}
+
+{% block contenido %}
+    {% for psicologo in psicologos %}
+        {% include 'parciales/psicologo_card.html' %}
+    {% empty %}
+        <p class="vacio">No hay psicólogos con esa modalidad y ese precio.</p>
+    {% endfor %}
+{% endblock %}
