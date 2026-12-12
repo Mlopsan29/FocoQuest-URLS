@@ -39,4 +39,13 @@ path('probar-error/400/', views.probar_error_400, name='probar_error_400'),
 path('probar-error/403/', views.probar_error_403, name='probar_error_403'),
 path('probar-error/500/', views.probar_error_500, name='probar_error_500'),
 
+
+    # Operaciones CRUD añadidas en la rama correspondiente
+    path('crud/temarios/crear/', views.temario_crear, name='temario_crear'),
+    path('crud/sesiones/crear/', views.sesion_crear, name='sesion_crear'),
+    path('crud/animos/crear/', views.animo_crear, name='animo_crear'),
+    path('crud/metodos/crear/', views.metodo_crear, name='metodo_crear'),
+    path('crud/tarjetas/crear/', views.tarjeta_crear, name='tarjeta_crear'),
+    path('crud/esquemas/crear/', views.esquema_crear, name='esquema_crear'),
+
 ]

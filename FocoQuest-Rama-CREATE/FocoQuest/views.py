@@ -1,7 +1,12 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.core.exceptions import SuspiciousOperation, PermissionDenied
-from .models import Temario, Psicologo, Estudiante, ObtencionLogro, Trabajador
+from .models import (
+    Temario, Psicologo, Estudiante, ObtencionLogro, Trabajador,
+    SesionEstudio, RegistroAnimo, MetodoEstudio, Tarjeta, Esquema,
+)
 from django.db.models import Q, Avg, Min, Max, Count
+from .forms import TemarioModelForm, SesionEstudioModelForm, RegistroAnimoModelForm, MetodoEstudioModelForm, TarjetaModelForm, EsquemaModelForm
 
 # Index: muestra el listado de enlaces desde el que se accede a todas las URLs de la aplicación.
 def index(request):
@@ -263,3 +268,45 @@ def probar_error_403(request):
  
 def probar_error_500(request):
     raise Exception("Prueba de error 500")
+
+
+
+
+def _crud_crear(request, formulario_clase, titulo, nombre, url_lista):
+    datos = request.POST if request.method == 'POST' else None
+    archivos = request.FILES if request.method == 'POST' else None
+    formulario = formulario_clase(datos, archivos)
+
+    if request.method == 'POST':
+        if formulario.is_valid():
+            objeto = formulario.save()
+            messages.success(request, f'{nombre} «{objeto}» se ha creado correctamente.')
+            return redirect(url_lista)
+        messages.error(request, 'Revisa los errores que aparecen en el formulario.')
+
+    return render(request, 'crud/formulario.html', {
+        'formulario': formulario,
+        'titulo': f'Crear {titulo}',
+        'url_volver': url_lista,
+        'boton': 'Crear',
+    })
+
+
+def temario_crear(request):
+    return _crud_crear(request, TemarioModelForm, 'temario', 'Temario', 'temario_lista')
+
+def sesion_crear(request):
+    return _crud_crear(request, SesionEstudioModelForm, 'sesión de estudio', 'Sesión', 'sesion_lista')
+
+def animo_crear(request):
+    return _crud_crear(request, RegistroAnimoModelForm, 'registro de ánimo', 'Registro de ánimo', 'animo_lista')
+
+def metodo_crear(request):
+    return _crud_crear(request, MetodoEstudioModelForm, 'método de estudio', 'Método', 'metodo_lista')
+
+def tarjeta_crear(request):
+    return _crud_crear(request, TarjetaModelForm, 'tarjeta', 'Tarjeta', 'tarjeta_lista')
+
+def esquema_crear(request):
+    return _crud_crear(request, EsquemaModelForm, 'esquema', 'Esquema', 'esquema_lista')
+
