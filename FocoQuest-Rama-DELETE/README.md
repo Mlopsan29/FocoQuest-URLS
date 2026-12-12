@@ -459,3 +459,33 @@ python manage.py runserver --insecure
 ```
 
 En un servidor real hay que ejecutar `python manage.py collectstatic` y configurar la carpeta `static` en el hosting (por ejemplo, PythonAnywhere).
+
+## Entrega CRUD – Rama DELETE
+
+Esta versión parte de UPDATE e incorpora DELETE para los seis modelos: vistas de eliminación, rutas, plantilla de confirmación y enlaces para eliminar. Se conservan CREATE, READ y UPDATE porque esta es la última rama acumulativa.
+
+## Estructura principal
+
+- `manage.py`: arranque y comandos de Django.
+- `mysite/`: configuración y URLs del proyecto.
+- `FocoQuest/models.py`: modelos de datos.
+- `FocoQuest/forms.py`: formularios y validaciones.
+- `FocoQuest/views.py`: vistas de la aplicación.
+- `FocoQuest/urls.py`: rutas.
+- `FocoQuest/templates/`: plantillas HTML.
+- `FocoQuest/migrations/`: migraciones de la base de datos.
+- `requirements.txt`: dependencias.
+
+## Instalación y ejecución
+
+Desde la carpeta donde está `manage.py`:
+
+```bash
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+Abre `http://127.0.0.1:8000/`. Las rutas de cada modelo están definidas en `FocoQuest/urls.py`.
+
+**Nota sobre las ramas:** los ZIP son instantáneas completas y ejecutables del proyecto en cada etapa. CREATE contiene CREATE; READ contiene CREATE + READ; UPDATE contiene CREATE + READ + UPDATE; DELETE contiene las cuatro operaciones. Así se pueden abrir como proyecto y también se respeta el orden de integración de las ramas.
