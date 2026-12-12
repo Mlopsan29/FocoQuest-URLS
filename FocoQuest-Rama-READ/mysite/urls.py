@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -26,3 +28,7 @@ handler400 = 'FocoQuest.views.mi_error_400'
 handler403 = 'FocoQuest.views.mi_error_403'
 handler404 = 'FocoQuest.views.mi_error_404'
 handler500 = 'FocoQuest.views.mi_error_500'
+
+# En desarrollo, Django sirve los archivos subidos en MEDIA_ROOT.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

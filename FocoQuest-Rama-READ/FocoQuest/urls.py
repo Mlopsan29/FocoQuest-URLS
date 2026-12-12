@@ -39,4 +39,28 @@ path('probar-error/400/', views.probar_error_400, name='probar_error_400'),
 path('probar-error/403/', views.probar_error_403, name='probar_error_403'),
 path('probar-error/500/', views.probar_error_500, name='probar_error_500'),
 
+
+    # Operaciones CRUD añadidas en la rama correspondiente
+    path('crud/temarios/crear/', views.temario_crear, name='temario_crear'),
+    path('crud/sesiones/crear/', views.sesion_crear, name='sesion_crear'),
+    path('crud/animos/crear/', views.animo_crear, name='animo_crear'),
+    path('crud/metodos/crear/', views.metodo_crear, name='metodo_crear'),
+    path('crud/tarjetas/crear/', views.tarjeta_crear, name='tarjeta_crear'),
+    path('crud/esquemas/crear/', views.esquema_crear, name='esquema_crear'),
+
+
+    # Operaciones CRUD añadidas en la rama correspondiente
+    path('crud/temarios/', views.temario_lista, name='temario_lista'),
+    path('crud/temarios/buscar/', views.temario_buscar, name='temario_buscar'),
+    path('crud/sesiones/', views.sesion_lista, name='sesion_lista'),
+    path('crud/sesiones/buscar/', views.sesion_buscar, name='sesion_buscar'),
+    path('crud/animos/', views.animo_lista, name='animo_lista'),
+    path('crud/animos/buscar/', views.animo_buscar, name='animo_buscar'),
+    path('crud/metodos/', views.metodo_lista, name='metodo_lista'),
+    path('crud/metodos/buscar/', views.metodo_buscar, name='metodo_buscar'),
+    path('crud/tarjetas/', views.tarjeta_lista, name='tarjeta_lista'),
+    path('crud/tarjetas/buscar/', views.tarjeta_buscar, name='tarjeta_buscar'),
+    path('crud/esquemas/', views.esquema_lista, name='esquema_lista'),
+    path('crud/esquemas/buscar/', views.esquema_buscar, name='esquema_buscar'),
+
 ]
