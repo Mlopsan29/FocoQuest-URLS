@@ -452,6 +452,8 @@ FocoQuest/static/FocoQuest/
 
 ## Archivos estáticos con `DEBUG = False`
 
+> Nota: esta sección es de la entrega anterior. En la entrega CRUD el proyecto está con `DEBUG = True` (ver «Instalación y ejecución» más abajo), porque así Django sirve también las imágenes subidas.
+
 Como el proyecto está en modo producción, `runserver` no sirve los archivos estáticos (CSS, JS y logo). Para probarlo en local:
 
 ```
@@ -460,32 +462,138 @@ python manage.py runserver --insecure
 
 En un servidor real hay que ejecutar `python manage.py collectstatic` y configurar la carpeta `static` en el hosting (por ejemplo, PythonAnywhere).
 
-## Entrega CRUD – Rama DELETE
+## Entrega CRUD · seis modelos
 
-Esta versión parte de UPDATE e incorpora DELETE para los seis modelos: vistas de eliminación, rutas, plantilla de confirmación y enlaces para eliminar. Se conservan CREATE, READ y UPDATE porque esta es la última rama acumulativa.
+Esta entrega añade a FocoQuest un **CRUD completo (Crear, Leer con búsqueda avanzada, Actualizar y Eliminar) de 6 modelos**: `Temario`, `SesionEstudio`, `RegistroAnimo`, `MetodoEstudio`, `Tarjeta` y `Esquema`. Se accede desde el índice (`/`) y desde el menú superior.
 
-## Estructura principal
+### Enlaces para comprobar el proyecto
 
-- `manage.py`: arranque y comandos de Django.
-- `mysite/`: configuración y URLs del proyecto.
-- `FocoQuest/models.py`: modelos de datos.
-- `FocoQuest/forms.py`: formularios y validaciones.
-- `FocoQuest/views.py`: vistas de la aplicación.
-- `FocoQuest/urls.py`: rutas.
-- `FocoQuest/templates/`: plantillas HTML.
-- `FocoQuest/migrations/`: migraciones de la base de datos.
-- `requirements.txt`: dependencias.
+Repositorio: https://github.com/Mlopsan29/FocoQuest-URLS
 
-## Instalación y ejecución
+| Rama | Contenido | Enlace |
+|---|---|---|
+| `Create` | CRUD · Crear | https://github.com/Mlopsan29/FocoQuest-URLS/tree/Create |
+| `Read` | Crear + Leer (búsqueda avanzada) | https://github.com/Mlopsan29/FocoQuest-URLS/tree/Read |
+| `Update` | Crear + Leer + Actualizar | https://github.com/Mlopsan29/FocoQuest-URLS/tree/Update |
+| `Delete` | Crear + Leer + Actualizar + Eliminar (**versión completa**) | https://github.com/Mlopsan29/FocoQuest-URLS/tree/Delete |
+| `CRUD` | Rama que reúne el resultado final de las cuatro | https://github.com/Mlopsan29/FocoQuest-URLS/tree/CRUD |
 
-Desde la carpeta donde está `manage.py`:
+Cada rama tiene su proyecto en una carpeta propia (`FocoQuest-Rama-CREATE`, `FocoQuest-Rama-READ`, `FocoQuest-Rama-UPDATE` y `FocoQuest-Rama-DELETE`). Son instantáneas completas y ejecutables: cada una contiene las operaciones de las anteriores más la suya. La versión que se debe probar es la de la rama `Delete`.
+
+### Instalación y ejecución
+
+Desde la carpeta que contiene `manage.py` (en la rama `Delete`: `FocoQuest-Rama-DELETE`):
 
 ```bash
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py loaddata FocoQuest/fixtures/datos_iniciales.json
 python manage.py runserver
 ```
 
-Abre `http://127.0.0.1:8000/`. Las rutas de cada modelo están definidas en `FocoQuest/urls.py`.
+Abrir `http://127.0.0.1:8000/`. Sin el `loaddata` la aplicación arranca sin datos.
 
-**Nota sobre las ramas:** los ZIP son instantáneas completas y ejecutables del proyecto en cada etapa. CREATE contiene CREATE; READ contiene CREATE + READ; UPDATE contiene CREATE + READ + UPDATE; DELETE contiene las cuatro operaciones. Así se pueden abrir como proyecto y también se respeta el orden de integración de las ramas.
+`requirements.txt` incluye **Pillow**, necesario para subir imágenes. Con `DEBUG = True` (configuración actual) Django sirve los archivos estáticos y las imágenes subidas (`/media/`) sin pasos adicionales. Las imágenes subidas se guardan en `media/`, carpeta que está en `.gitignore`.
+
+### URLs del CRUD
+
+Todas las URLs siguen el mismo patrón por modelo (`<modelo>` = `temarios`, `sesiones`, `animos`, `metodos`, `tarjetas`, `esquemas`):
+
+| Operación | URL | Nombre de la URL (ejemplo con Temario) |
+|---|---|---|
+| Listado | `/crud/<modelo>/` | `temario_lista` |
+| **Crear** | `/crud/<modelo>/crear/` | `temario_crear` |
+| **Leer** (búsqueda avanzada) | `/crud/<modelo>/buscar/` | `temario_buscar` |
+| **Actualizar** | `/crud/<modelo>/<int:pk>/editar/` | `temario_editar` |
+| **Eliminar** | `/crud/<modelo>/<int:pk>/eliminar/` | `temario_eliminar` |
+
+Ejemplos: `/crud/temarios/`, `/crud/sesiones/crear/`, `/crud/esquemas/buscar/`, `/crud/tarjetas/3/editar/`, `/crud/metodos/5/eliminar/`.
+
+Cómo está implementado: los formularios de crear y actualizar son `ModelForm` (`FocoQuest/forms.py`) y se procesan con las funciones genéricas `_crud_crear` y `_crud_editar` de `FocoQuest/views.py`. La búsqueda avanzada usa formularios `Form` normales enviados por `GET` (`_crud_buscar`). Eliminar muestra una página de confirmación y borra al recibir un `POST` (`_crud_eliminar`). Las plantillas están en `FocoQuest/templates/crud/` (`lista.html`, `formulario.html`, `busqueda.html`, `eliminar.html`). El resultado de cada operación se comunica con mensajes (`django.contrib.messages`).
+
+Los formularios llevan `novalidate`, de modo que las validaciones se hacen en el servidor y los errores se muestran siempre bajo cada campo.
+
+### Validaciones de cada formulario
+
+Todos los formularios de crear y actualizar tienen **al menos dos campos validados** y muestran el mensaje de error bajo el campo afectado (más un aviso general: «Revisa los errores que aparecen en el formulario.»). El formulario de eliminar no tiene validaciones: solo pide confirmación.
+
+**Crear y actualizar** (`TemarioModelForm`, `SesionEstudioModelForm`, `RegistroAnimoModelForm`, `MetodoEstudioModelForm`, `TarjetaModelForm`, `EsquemaModelForm`):
+
+| Modelo | Campo | Validación |
+|---|---|---|
+| Temario | `nombre` | Mínimo 3 caracteres (se eliminan los espacios sobrantes). |
+| Temario | `horas_objetivo` | Entre 0 y 300. |
+| Temario | `fecha_examen` | No puede estar en el pasado. |
+| Sesión | `minutos_estudiados` | Entre 1 y 1440. |
+| Sesión | `pomodoros_completados` | Entre 0 y 48. |
+| Sesión | `fin` | No puede ser anterior a `inicio`. |
+| Ánimo | `nivel_estres` | Entre 1 y 10. |
+| Ánimo | `horas_sueno` | Entre 0 y 24. |
+| Ánimo | `sesion` | Una sesión solo puede tener un registro de ánimo (relación uno a uno). |
+| Método | `titulo` | Mínimo 3 caracteres. |
+| Método | `titulo` + `tipo` + `temario` | No puede repetirse la misma combinación (sin distinguir mayúsculas). |
+| Tarjeta | `anverso` | Mínimo 5 caracteres. |
+| Tarjeta | `reverso` | Mínimo 5 caracteres. |
+| Tarjeta | `caja` | Entre 1 y 5. |
+| Tarjeta | `metodo` | Un método solo puede tener una tarjeta. |
+| Esquema | `contenido` | Mínimo 20 caracteres. |
+| Esquema | `imagen` | Máximo 5 MB; solo JPG, JPEG, PNG o WEBP (Django comprueba además que sea una imagen real). |
+| Esquema | `imagen_url` | Debe ser una URL válida. |
+| Esquema | `metodo` | Un método solo puede tener un esquema. |
+
+Además se aplican las validaciones automáticas de Django según el modelo: campos obligatorios, longitudes máximas, fechas y números con formato correcto.
+
+**Búsqueda avanzada** (cada búsqueda usa **tres campos**, que se combinan con AND; solo se aplican los rellenados):
+
+| Modelo | Campos de búsqueda | Validaciones |
+|---|---|---|
+| Temario | texto (nombre o descripción), estudiante, estado (activo/inactivo) | Texto: mínimo 2 caracteres. |
+| Sesión | texto de las notas, temario, minutos estudiados desde | Notas: mínimo 2 caracteres. Minutos: no negativos. |
+| Ánimo | estado de ánimo, estrés mínimo, horas de sueño mínimas | Estrés entre 1 y 10. Sueño entre 0 y 24. |
+| Método | título, tipo, temario | Título: mínimo 2 caracteres. |
+| Tarjeta | texto (anverso o reverso), caja mínima, próximo repaso hasta | Texto: mínimo 2 caracteres. Caja entre 1 y 5. Fecha válida. |
+| Esquema | texto del contenido, tipo de esquema, método de estudio | Texto: mínimo 2 caracteres. |
+
+En todas las búsquedas es obligatorio rellenar al menos un criterio («Introduce al menos un criterio de búsqueda.»).
+
+### Widgets de los formularios
+
+Los formularios usan los siguientes widgets de Django (`FocoQuest/forms.py`):
+
+| Widget | Dónde se usa |
+|---|---|
+| `TextInput` | Temario (nombre), Método (título) y los campos de texto de las búsquedas. También como selector de color (`type="color"`) en Temario. |
+| `Textarea` | Temario (descripción), Sesión (notas), Ánimo (comentario), Tarjeta (anverso y reverso), Esquema (contenido). |
+| `NumberInput` | Horas, minutos, pomodoros, XP, estrés, sueño, caja, facilidad, intervalo, y los campos numéricos de las búsquedas. |
+| `Select` | Claves foráneas (estudiante, temario, sesión, método) y tipos (método, esquema). |
+| `DateInput` (`type="date"`) | Temario (fecha del examen), Tarjeta (próximo repaso) y búsqueda de Tarjeta. |
+| `DateTimeInput` (`type="datetime-local"`) | Sesión (inicio y fin). |
+| `CheckboxInput` | Temario (activo). |
+| `RadioSelect` | Ánimo (estado de ánimo) y búsqueda de Temario (estado). |
+| `URLInput` | Esquema (URL de imagen). |
+| `ClearableFileInput` | Esquema (subida de imagen). |
+
+Widget más característico de cada formulario de modelo:
+
+| Modelo | Widget |
+|---|---|
+| Temario | `CheckboxInput` (y selector de color) |
+| Sesión | `DateTimeInput` |
+| Ánimo | `RadioSelect` |
+| Método | `Select` (tipo de método) y `TextInput` (título) |
+| Tarjeta | `DateInput` |
+| Esquema | `ClearableFileInput` y `URLInput` |
+
+### Imágenes y archivos (punto extra)
+
+El modelo `Esquema` tiene el campo `imagen` (`ImageField`, `upload_to='esquemas/'`) además de `imagen_url`. Al crear o actualizar un esquema se puede subir una imagen (JPG, PNG o WEBP, máximo 5 MB). La imagen se ve en el **listado** y en los **resultados de la búsqueda avanzada** y, al pulsar sobre ella, se abre a tamaño completo en otra pestaña. Si el esquema solo tiene `imagen_url`, se muestra un enlace «Ver imagen enlazada». Configuración en `mysite/settings.py` (`MEDIA_URL`, `MEDIA_ROOT`) y en `mysite/urls.py` (servicio de `/media/` en desarrollo).
+
+### Cómo probar el CRUD
+
+1. Entrar en el índice y abrir cualquiera de los seis enlaces de «CRUD de seis modelos».
+2. **Crear:** pulsar «+ Crear nuevo». Enviar datos inválidos para ver los errores y después datos correctos para ver el mensaje de éxito.
+3. **Leer:** pulsar «Búsqueda avanzada», rellenar los tres campos y buscar. Probar también un solo carácter o todo vacío para ver las validaciones.
+4. **Actualizar:** pulsar «Editar» en un registro, cambiar los datos y guardar.
+5. **Eliminar:** pulsar «Eliminar», confirmar en la página y aceptar el aviso del navegador.
+
+Nota sobre los datos de prueba: en el fixture todos los métodos ya tienen tarjeta y esquema, y todas las sesiones ya tienen registro de ánimo. Como esas relaciones son únicas, para crear una **tarjeta**, un **esquema** o un **registro de ánimo** correctos hay que crear antes un método nuevo (para tarjeta y esquema) o una sesión nueva (para ánimo). Si se elige uno que ya está usado, el formulario muestra el error de validación correspondiente.

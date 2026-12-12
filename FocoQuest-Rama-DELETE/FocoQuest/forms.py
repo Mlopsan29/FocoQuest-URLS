@@ -1,6 +1,7 @@
 from django import forms
 from django.forms import ModelForm
 from django.utils import timezone
+from datetime import date
 from .models import (
     Temario, SesionEstudio, RegistroAnimo, MetodoEstudio, Tarjeta, Esquema,
 )
@@ -42,7 +43,7 @@ class TemarioModelForm(ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         fecha = cleaned_data.get('fecha_examen')
-        if fecha and fecha < timezone.localdate():
+        if fecha and fecha < date.today():
             self.add_error('fecha_examen', 'La fecha del examen no puede estar en el pasado.')
         return cleaned_data
 
