@@ -1,7 +1,13 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.core.exceptions import SuspiciousOperation, PermissionDenied
-from .models import Temario, Psicologo, Estudiante, ObtencionLogro, Trabajador
+from .models import (
+    Temario, Psicologo, Estudiante, ObtencionLogro, Trabajador,
+    SesionEstudio, RegistroAnimo, MetodoEstudio, Tarjeta, Esquema,
+)
 from django.db.models import Q, Avg, Min, Max, Count
+from .forms import BusquedaTemarioForm, BusquedaSesionEstudioForm, BusquedaRegistroAnimoForm, BusquedaMetodoEstudioForm, BusquedaTarjetaForm, BusquedaEsquemaForm
+from .forms import TemarioModelForm, SesionEstudioModelForm, RegistroAnimoModelForm, MetodoEstudioModelForm, TarjetaModelForm, EsquemaModelForm
 
 # Index: muestra el listado de enlaces desde el que se accede a todas las URLs de la aplicación.
 def index(request):
@@ -263,3 +269,218 @@ def probar_error_403(request):
  
 def probar_error_500(request):
     raise Exception("Prueba de error 500")
+
+
+
+
+def _crud_crear(request, formulario_clase, titulo, nombre, url_lista):
+    datos = request.POST if request.method == 'POST' else None
+    archivos = request.FILES if request.method == 'POST' else None
+    formulario = formulario_clase(datos, archivos)
+
+    if request.method == 'POST':
+        if formulario.is_valid():
+            objeto = formulario.save()
+            messages.success(request, f'{nombre} «{objeto}» se ha creado correctamente.')
+            return redirect(url_lista)
+        messages.error(request, 'Revisa los errores que aparecen en el formulario.')
+
+    return render(request, 'crud/formulario.html', {
+        'formulario': formulario,
+        'titulo': f'Crear {titulo}',
+        'url_volver': url_lista,
+        'boton': 'Crear',
+    })
+
+
+def temario_crear(request):
+    return _crud_crear(request, TemarioModelForm, 'temario', 'Temario', 'temario_lista')
+
+def sesion_crear(request):
+    return _crud_crear(request, SesionEstudioModelForm, 'sesión de estudio', 'Sesión', 'sesion_lista')
+
+def animo_crear(request):
+    return _crud_crear(request, RegistroAnimoModelForm, 'registro de ánimo', 'Registro de ánimo', 'animo_lista')
+
+def metodo_crear(request):
+    return _crud_crear(request, MetodoEstudioModelForm, 'método de estudio', 'Método', 'metodo_lista')
+
+def tarjeta_crear(request):
+    return _crud_crear(request, TarjetaModelForm, 'tarjeta', 'Tarjeta', 'tarjeta_lista')
+
+def esquema_crear(request):
+    return _crud_crear(request, EsquemaModelForm, 'esquema', 'Esquema', 'esquema_lista')
+
+
+
+def _crud_lista(request, queryset, titulo, nombre, prefijo_url):
+    """Muestra los registros y enlaces disponibles de consulta y creación."""
+    return render(request, 'crud/lista.html', {
+        'objetos': queryset,
+        'titulo': titulo,
+        'nombre_modelo': nombre,
+        'url_crear': f'{prefijo_url}_crear',
+        'url_buscar': f'{prefijo_url}_buscar',
+        'url_editar': f'{prefijo_url}_editar',
+    })
+
+
+def _crud_buscar(request, formulario_clase, queryset, titulo, nombre, url_lista, aplicar_filtros):
+    """Valida los tres criterios y aplica únicamente los filtros rellenados."""
+    formulario = formulario_clase(request.GET if request.GET else None)
+    objetos = None
+    busqueda_realizada = False
+    if request.GET:
+        busqueda_realizada = True
+        if formulario.is_valid():
+            objetos = aplicar_filtros(queryset, formulario.cleaned_data)
+            messages.success(request, f'Búsqueda completada: {objetos.count()} resultado(s).')
+    return render(request, 'crud/busqueda.html', {
+        'formulario': formulario, 'objetos': objetos,
+        'busqueda_realizada': busqueda_realizada,
+        'titulo': f'Búsqueda avanzada de {titulo}',
+        'nombre_modelo': nombre, 'url_volver': url_lista,
+    })
+
+
+def temario_lista(request):
+    queryset = Temario.objects.select_related('estudiante__user').order_by('nombre')
+    return _crud_lista(request, queryset, 'Temarios', 'temario', 'temario')
+
+def _filtrar_temarios(queryset, datos):
+    texto = datos.get('texto')
+    if texto:
+        queryset = queryset.filter(Q(nombre__icontains=texto) | Q(descripcion__icontains=texto))
+    if datos.get('estudiante'):
+        queryset = queryset.filter(estudiante=datos['estudiante'])
+    if datos.get('activa') in ('0', '1'):
+        queryset = queryset.filter(activa=(datos['activa'] == '1'))
+    return queryset.order_by('nombre')
+
+def temario_buscar(request):
+    queryset = Temario.objects.select_related('estudiante__user').all()
+    return _crud_buscar(request, BusquedaTemarioForm, queryset, 'temarios', 'temario', 'temario_lista', _filtrar_temarios)
+
+def sesion_lista(request):
+    queryset = SesionEstudio.objects.select_related('temario__estudiante__user').order_by('-inicio')
+    return _crud_lista(request, queryset, 'Sesiones de estudio', 'sesión', 'sesion')
+
+def _filtrar_sesiones(queryset, datos):
+    if datos.get('notas'):
+        queryset = queryset.filter(notas__icontains=datos['notas'])
+    if datos.get('temario'):
+        queryset = queryset.filter(temario=datos['temario'])
+    if datos.get('minutos_desde') is not None:
+        queryset = queryset.filter(minutos_estudiados__gte=datos['minutos_desde'])
+    return queryset.order_by('-inicio')
+
+def sesion_buscar(request):
+    queryset = SesionEstudio.objects.select_related('temario').all()
+    return _crud_buscar(request, BusquedaSesionEstudioForm, queryset, 'sesiones de estudio', 'sesión', 'sesion_lista', _filtrar_sesiones)
+
+def animo_lista(request):
+    queryset = RegistroAnimo.objects.select_related('sesion__temario').order_by('-creado')
+    return _crud_lista(request, queryset, 'Registros de ánimo', 'registro de ánimo', 'animo')
+
+def _filtrar_animos(queryset, datos):
+    if datos.get('estado'):
+        queryset = queryset.filter(estado=datos['estado'])
+    if datos.get('nivel_estres_min') is not None:
+        queryset = queryset.filter(nivel_estres__gte=datos['nivel_estres_min'])
+    if datos.get('horas_sueno_min') is not None:
+        queryset = queryset.filter(horas_sueno__gte=datos['horas_sueno_min'])
+    return queryset.order_by('-creado')
+
+def animo_buscar(request):
+    queryset = RegistroAnimo.objects.select_related('sesion__temario').all()
+    return _crud_buscar(request, BusquedaRegistroAnimoForm, queryset, 'registros de ánimo', 'registro de ánimo', 'animo_lista', _filtrar_animos)
+
+def metodo_lista(request):
+    queryset = MetodoEstudio.objects.select_related('temario').order_by('titulo')
+    return _crud_lista(request, queryset, 'Métodos de estudio', 'método', 'metodo')
+
+def _filtrar_metodos(queryset, datos):
+    if datos.get('titulo'):
+        queryset = queryset.filter(titulo__icontains=datos['titulo'])
+    if datos.get('tipo'):
+        queryset = queryset.filter(tipo=datos['tipo'])
+    if datos.get('temario'):
+        queryset = queryset.filter(temario=datos['temario'])
+    return queryset.order_by('titulo')
+
+def metodo_buscar(request):
+    queryset = MetodoEstudio.objects.select_related('temario').all()
+    return _crud_buscar(request, BusquedaMetodoEstudioForm, queryset, 'métodos de estudio', 'método', 'metodo_lista', _filtrar_metodos)
+
+def tarjeta_lista(request):
+    queryset = Tarjeta.objects.select_related('metodo__temario').order_by('proximo_repaso')
+    return _crud_lista(request, queryset, 'Tarjetas de estudio', 'tarjeta', 'tarjeta')
+
+def _filtrar_tarjetas(queryset, datos):
+    if datos.get('texto'):
+        texto = datos['texto']
+        queryset = queryset.filter(Q(anverso__icontains=texto) | Q(reverso__icontains=texto))
+    if datos.get('caja_min') is not None:
+        queryset = queryset.filter(caja__gte=datos['caja_min'])
+    if datos.get('proximo_repaso_hasta'):
+        queryset = queryset.filter(proximo_repaso__lte=datos['proximo_repaso_hasta'])
+    return queryset.order_by('proximo_repaso')
+
+def tarjeta_buscar(request):
+    queryset = Tarjeta.objects.select_related('metodo__temario').all()
+    return _crud_buscar(request, BusquedaTarjetaForm, queryset, 'tarjetas', 'tarjeta', 'tarjeta_lista', _filtrar_tarjetas)
+
+def esquema_lista(request):
+    queryset = Esquema.objects.select_related('metodo__temario').order_by('metodo__titulo')
+    return _crud_lista(request, queryset, 'Esquemas', 'esquema', 'esquema')
+
+def _filtrar_esquemas(queryset, datos):
+    if datos.get('texto'):
+        queryset = queryset.filter(contenido__icontains=datos['texto'])
+    if datos.get('tipo_esquema'):
+        queryset = queryset.filter(tipo_esquema=datos['tipo_esquema'])
+    if datos.get('metodo'):
+        queryset = queryset.filter(metodo=datos['metodo'])
+    return queryset.order_by('metodo__titulo')
+
+def esquema_buscar(request):
+    queryset = Esquema.objects.select_related('metodo__temario').all()
+    return _crud_buscar(request, BusquedaEsquemaForm, queryset, 'esquemas', 'esquema', 'esquema_lista', _filtrar_esquemas)
+
+
+
+def _crud_editar(request, modelo, formulario_clase, pk, titulo, nombre, url_lista):
+    objeto = get_object_or_404(modelo, pk=pk)
+    datos = request.POST if request.method == 'POST' else None
+    archivos = request.FILES if request.method == 'POST' else None
+    formulario = formulario_clase(datos, archivos, instance=objeto)
+    if request.method == 'POST':
+        if formulario.is_valid():
+            objeto = formulario.save()
+            messages.success(request, f'{nombre} «{objeto}» se ha actualizado correctamente.')
+            return redirect(url_lista)
+        messages.error(request, 'Revisa los errores que aparecen en el formulario.')
+    return render(request, 'crud/formulario.html', {
+        'formulario': formulario, 'titulo': f'Actualizar {titulo}',
+        'url_volver': url_lista, 'boton': 'Guardar cambios', 'objeto': objeto,
+    })
+
+
+def temario_editar(request, pk):
+    return _crud_editar(request, Temario, TemarioModelForm, pk, 'temario', 'Temario', 'temario_lista')
+
+def sesion_editar(request, pk):
+    return _crud_editar(request, SesionEstudio, SesionEstudioModelForm, pk, 'sesión', 'Sesión', 'sesion_lista')
+
+def animo_editar(request, pk):
+    return _crud_editar(request, RegistroAnimo, RegistroAnimoModelForm, pk, 'registro de ánimo', 'Registro de ánimo', 'animo_lista')
+
+def metodo_editar(request, pk):
+    return _crud_editar(request, MetodoEstudio, MetodoEstudioModelForm, pk, 'método', 'Método', 'metodo_lista')
+
+def tarjeta_editar(request, pk):
+    return _crud_editar(request, Tarjeta, TarjetaModelForm, pk, 'tarjeta', 'Tarjeta', 'tarjeta_lista')
+
+def esquema_editar(request, pk):
+    return _crud_editar(request, Esquema, EsquemaModelForm, pk, 'esquema', 'Esquema', 'esquema_lista')
+

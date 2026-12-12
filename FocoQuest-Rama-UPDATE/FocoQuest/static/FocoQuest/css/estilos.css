@@ -1,0 +1,196 @@
+/* Estilos generales de FocoQuest */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7f6;
+    color: #222;
+    line-height: 1.5;
+}
+
+/* Menú superior */
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #1f3b4d;
+    padding: 10px 16px;
+}
+.menu a {
+    color: #fff;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+.menu a:hover { background: #3dbe9b; }
+
+/* Cabecera con logotipo */
+.cabecera {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #fff;
+    border-bottom: 3px solid #ffb547;
+}
+.cabecera img { width: 64px; height: 64px; }
+.cabecera h1 { margin: 0; font-size: 26px; }
+.cabecera p { margin: 4px 0 0; color: #555; }
+
+main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+/* Tarjetas (una por cada elemento de las listas) */
+.tarjeta {
+    background: #fff;
+    border: 1px solid #d8e0de;
+    border-left: 6px solid #3dbe9b;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+.tarjeta.impar { border-left-color: #ffb547; }
+.tarjeta h2 { margin-top: 0; }
+.tarjeta .tarjeta {
+    background: #f9fbfa;
+    margin-top: 10px;
+}
+
+ul { padding-left: 20px; }
+
+.destacado { color: #b35c00; font-weight: bold; }
+.vacio { color: #777; font-style: italic; }
+.etiqueta {
+    display: inline-block;
+    background: #3dbe9b;
+    color: #fff;
+    border-radius: 10px;
+    padding: 0 8px;
+    font-size: 12px;
+}
+
+/* Pie de página */
+.pie {
+    text-align: center;
+    background: #1f3b4d;
+    color: #fff;
+    padding: 10px;
+    margin-top: 24px;
+}
+.pie p { margin: 2px 0; }
+
+/* Botón subir */
+#btn-subir {
+    display: none;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    background: #ffb547;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
+   Formularios y listados CRUD
+   ------------------------------------------------------------------------- */
+.crud-caja {
+    background: #fff;
+    border: 1px solid #d8e0de;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 18px 0;
+    box-shadow: 0 2px 8px rgba(31, 59, 77, 0.06);
+}
+.crud-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    align-items: center;
+    margin: 14px 0;
+}
+.crud-boton {
+    display: inline-block;
+    border: 0;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.crud-boton.principal { background: #1f7e68; color: #fff; }
+.crud-boton.secundario { background: #e7efec; color: #1f3b4d; }
+.crud-boton.peligro { background: #b83c3c; color: #fff; }
+.crud-boton:hover { filter: brightness(0.94); }
+.crud-lista { display: grid; gap: 12px; }
+.crud-elemento {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border: 1px solid #e1e8e5;
+    border-radius: 8px;
+    padding: 14px;
+}
+.crud-elemento h2, .crud-elemento h3 { margin: 0 0 8px; font-size: 18px; }
+.crud-imagen {
+    display: block;
+    max-width: 240px;
+    max-height: 180px;
+    object-fit: contain;
+    border: 1px solid #d8e0de;
+    border-radius: 6px;
+    margin-top: 8px;
+}
+.crud-vacio { color: #666; font-style: italic; }
+.crud-campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.crud-campo label { font-weight: bold; color: #1f3b4d; }
+.crud-campo input:not([type="checkbox"]):not([type="radio"]),
+.crud-campo select, .crud-campo textarea {
+    width: 100%;
+    max-width: 650px;
+    border: 1px solid #b9c9c3;
+    border-radius: 6px;
+    padding: 9px 10px;
+    font: inherit;
+    background: #fff;
+}
+.crud-campo input[type="checkbox"], .crud-campo input[type="radio"] { width: auto; }
+.crud-campo input:focus, .crud-campo select:focus, .crud-campo textarea:focus {
+    outline: 2px solid #3dbe9b;
+    border-color: #1f7e68;
+}
+.crud-campo ul { list-style: none; padding-left: 0; }
+.crud-campo li { margin: 5px 0; }
+.crud-ayuda { color: #65756f; }
+.crud-error, .crud-error-general {
+    color: #a32121;
+    background: #fff0f0;
+    border-left: 4px solid #b83c3c;
+    padding: 7px 10px;
+    margin: 4px 0 0;
+}
+.crud-error-general { margin-bottom: 14px; }
+.crud-error-general p { margin: 3px 0; }
+.crud-objeto-confirmacion {
+    background: #fff7e8;
+    border-left: 5px solid #ffb547;
+    padding: 12px;
+    border-radius: 5px;
+}
+.mensajes { max-width: 960px; margin: 16px auto 0; padding: 0 16px; }
+.mensaje { padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; }
+.mensaje.success { background: #e7f7ef; color: #145a32; }
+.mensaje.error { background: #fff0f0; color: #8d1d1d; }
+.mensaje.warning { background: #fff7e8; color: #754b00; }
+@media (max-width: 620px) {
+    .crud-caja { padding: 14px; }
+    .crud-elemento { align-items: flex-start; }
+}

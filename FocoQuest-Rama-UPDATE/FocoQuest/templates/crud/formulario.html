@@ -1,0 +1,36 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}{{ titulo }} · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>{{ titulo }}</h1>
+    <p>Completa los campos y revisa los mensajes de validación.</p>
+{% endblock %}
+
+{% block contenido %}
+<section class="crud-caja crud-formulario">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if formulario.non_field_errors %}
+            <div class="crud-error-general">
+                {% for error in formulario.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        {% for campo in formulario %}
+            <div class="crud-campo">
+                {{ campo.label_tag }}
+                {{ campo }}
+                {% if campo.help_text %}<small class="crud-ayuda">{{ campo.help_text }}</small>{% endif %}
+                {% for error in campo.errors %}<p class="crud-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="crud-acciones">
+            <button class="crud-boton principal" type="submit">{{ boton }}</button>
+            <a class="crud-boton secundario" href="{% url url_volver %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

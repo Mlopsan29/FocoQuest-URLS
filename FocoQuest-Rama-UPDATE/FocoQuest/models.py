@@ -210,6 +210,7 @@ class Esquema(models.Model):
     contenido = models.TextField()
     tipo_esquema = models.CharField(max_length=20, choices=TIPOS_ESQUEMA, default='Mapa mental')
     imagen_url = models.URLField(blank=True)
+    imagen = models.ImageField(upload_to='esquemas/', blank=True, null=True)
 
     # OneToOne: cada esquema es la concreción de un método de estudio
 
