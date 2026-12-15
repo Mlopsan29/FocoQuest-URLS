@@ -1,0 +1,35 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Registro · FocoQuest{% endblock %}
+{% block cabecera %}<h1>Registro de usuarios</h1><p>Crea tu cuenta de estudiante o de trabajador.</p>{% endblock %}
+
+{% block contenido %}
+{% if user.is_authenticated %}
+    <div class="tarjeta aviso-acceso">
+        <p>Ya has iniciado sesión como <strong>{{ request.session.usuario_nombre }}</strong>. Cierra sesión para registrar otra cuenta.</p>
+    </div>
+{% else %}
+<section class="crud-caja crud-formulario">
+    <form action="{% url 'registrar_usuario' %}" method="post" novalidate>
+        {% csrf_token %}
+        {% if formulario.non_field_errors %}
+            <div class="crud-error-general">
+                {% for error in formulario.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        {% for campo in formulario %}
+            <div class="crud-campo" id="campo-{{ campo.name }}">
+                {{ campo.label_tag }}
+                {{ campo }}
+                {% if campo.help_text %}<small class="crud-ayuda">{{ campo.help_text|safe }}</small>{% endif %}
+                {% for error in campo.errors %}<p class="crud-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <div class="crud-acciones">
+            <button class="crud-boton principal" type="submit">Registrarme</button>
+            <a class="crud-boton secundario" href="{% url 'login' %}">Ya tengo cuenta</a>
+        </div>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

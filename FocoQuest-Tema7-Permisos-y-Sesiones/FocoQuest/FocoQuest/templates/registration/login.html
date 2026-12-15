@@ -1,0 +1,39 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Iniciar sesión · FocoQuest{% endblock %}
+{% block cabecera %}<h1>Iniciar sesión</h1><p>Accede con tu usuario y contraseña.</p>{% endblock %}
+
+{% block contenido %}
+{% if user.is_authenticated %}
+    <div class="tarjeta aviso-acceso">
+        <p>Ya has iniciado sesión como <strong>{{ request.session.usuario_nombre }}</strong>.</p>
+        <a href="{% url 'index' %}">Volver al inicio</a>
+    </div>
+{% else %}
+<section class="crud-caja crud-formulario">
+    {% if next %}<p class="crud-error">Debes iniciar sesión para acceder a esa página.</p>{% endif %}
+    <form action="{% url 'login' %}" method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="crud-error-general">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        {% for campo in form %}
+            <div class="crud-campo" id="campo-{{ campo.name }}">
+                {{ campo.label_tag }}
+                {{ campo }}
+                {% if campo.help_text %}<small class="crud-ayuda">{{ campo.help_text|safe }}</small>{% endif %}
+                {% for error in campo.errors %}<p class="crud-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="crud-acciones">
+            <button class="crud-boton principal" type="submit">Entrar</button>
+            <a class="crud-boton secundario" href="{% url 'registrar_usuario' %}">Crear una cuenta</a>
+        </div>
+        <p><a href="{% url 'password_reset' %}">¿Has olvidado tu contraseña?</a></p>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

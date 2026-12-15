@@ -1,0 +1,76 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Inicio · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>FOCOQUEST</h1>
+    <p>Listado de enlaces</p>
+{% endblock %}
+
+{% block contenido %}
+    {% if not user.is_authenticated %}
+        <div class="tarjeta aviso-acceso">
+            <h2>Bienvenido a FocoQuest</h2>
+            <p>Para ver las páginas de la aplicación necesitas <a href="{% url 'login' %}">iniciar sesión</a> o
+               <a href="{% url 'registrar_usuario' %}">registrarte</a> como estudiante o trabajador.</p>
+        </div>
+    {% else %}
+        <p>Has entrado como <strong>{{ request.session.usuario_nombre }}</strong> ({{ request.session.usuario_rol }}).
+           Solo ves los enlaces a los que tu tipo de usuario tiene permiso.</p>
+    {% endif %}
+
+    {% comment %}Un <li> por cada URL de la tarea anterior; cada uno depende del permiso de su vista{% endcomment %}
+    <ul>
+        {% if perms.FocoQuest.view_temario %}
+        <li><a href="{% if request.user.estudiante %}{% url 'temarios_estudiante' request.user.estudiante.id %}{% else %}{% url 'temarios_estudiante' 1 %}{% endif %}">URL 1 · Temarios del estudiante</a></li>
+        {% endif %}
+        {% if perms.FocoQuest.view_psicologo %}
+        <li><a href="{% url 'psicologos_especialidad' 'Wife between still then.' %}">URL 2 · Psicólogos de la especialidad «Wife between still then.»</a></li>
+        <li><a href="{% url 'psicologos_modalidad_precio' 'Online' 50 %}">URL 3 · Psicólogos «Online» de hasta 50 € por sesión</a></li>
+        {% endif %}
+        {% if perms.FocoQuest.view_estudiante %}
+        <li><a href="{% url 'estudiantes_destacados' %}">URL 4 · Estudiantes destacados (nivel alto o racha alta)</a></li>
+        {% endif %}
+        {% if perms.FocoQuest.view_psicologo %}
+        <li><a href="{% url 'psicologos_estadisticas' %}">URL 5 · Estadísticas de precios de los psicólogos (aggregate)</a></li>
+        {% endif %}
+        {% if perms.FocoQuest.view_estudiante %}
+        <li><a href="{% url 'ranking_estudiantes' %}">URL 6 · Ranking: los 3 estudiantes con más XP</a></li>
+        <li><a href="{% url 'estudiantes_examen_anio' 2025 %}">URL 7 · Estudiantes con algún examen en 2025 (re_path)</a></li>
+        <li><a href="{% url 'estudiantes_sin_logros' %}">URL 8 · Estudiantes sin ningún logro (None en tabla intermedia)</a></li>
+        {% endif %}
+        {% if perms.FocoQuest.view_obtencionlogro %}
+        <li><a href="{% url 'estudiantes_logro' 10 %}">URL 9 · Estudiantes que han obtenido el logro 10</a></li>
+        {% endif %}
+        {% if perms.FocoQuest.view_trabajador %}
+        <li><a href="{% url 'trabajadores_favoritos' %}">URL 10 · Trabajadores y sus psicólogos favoritos</a></li>
+        {% endif %}
+    </ul>
+
+    {% if request.user.estudiante or request.user.trabajador %}
+        <h2>Mis psicólogos favoritos</h2>
+        <ul>
+            <li><a href="{% url 'mis_favoritos' %}">Gestionar mis psicólogos favoritos</a></li>
+        </ul>
+    {% endif %}
+
+    {% if perms.FocoQuest.view_temario %}
+    <h2>CRUD de seis modelos</h2>
+    <ul>
+        {% if perms.FocoQuest.view_temario %}<li><a href="{% url 'temario_lista' %}">CRUD Temarios</a></li>{% endif %}
+        {% if perms.FocoQuest.view_sesionestudio %}<li><a href="{% url 'sesion_lista' %}">CRUD Sesiones</a></li>{% endif %}
+        {% if perms.FocoQuest.view_registroanimo %}<li><a href="{% url 'animo_lista' %}">CRUD Ánimo</a></li>{% endif %}
+        {% if perms.FocoQuest.view_metodoestudio %}<li><a href="{% url 'metodo_lista' %}">CRUD Métodos</a></li>{% endif %}
+        {% if perms.FocoQuest.view_tarjeta %}<li><a href="{% url 'tarjeta_lista' %}">CRUD Tarjetas</a></li>{% endif %}
+        {% if perms.FocoQuest.view_esquema %}<li><a href="{% url 'esquema_lista' %}">CRUD Esquemas</a></li>{% endif %}
+    </ul>
+    {% endif %}
+
+    <h2>Comprobación de páginas de error</h2>
+    <ul>
+        <li><a href="{% url 'probar_error_400' %}">Error 400</a></li>
+        <li><a href="{% url 'probar_error_403' %}">Error 403</a></li>
+        <li><a href="/esta-pagina-no-existe/">Error 404</a></li>
+        <li><a href="{% url 'probar_error_500' %}">Error 500</a></li>
+    </ul>
+{% endblock %}

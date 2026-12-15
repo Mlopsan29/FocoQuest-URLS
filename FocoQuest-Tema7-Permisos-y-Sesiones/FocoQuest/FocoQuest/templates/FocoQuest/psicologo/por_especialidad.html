@@ -1,0 +1,21 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Psicólogos por especialidad · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Psicólogos de una especialidad</h1>
+    <p>Especialidad buscada: <strong>{{ nombre_especialidad }}</strong></p>
+{% endblock %}
+
+{% block contenido %}
+    {% comment %}Solo se muestra si el usuario está logueado y tiene el permiso; si no, aviso.{% endcomment %}
+    {% if user.is_authenticated and perms.FocoQuest.view_psicologo %}
+    {% for psicologo in psicologos %}
+        {% include 'parciales/psicologo_especialidad.html' %}
+    {% empty %}
+        <p class="vacio">No hay psicólogos con esa especialidad.</p>
+    {% endfor %}
+    {% else %}
+        {% include 'parciales/sin_permiso.html' %}
+    {% endif %}
+{% endblock %}

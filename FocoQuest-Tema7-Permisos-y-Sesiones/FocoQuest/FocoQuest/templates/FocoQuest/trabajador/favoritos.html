@@ -1,0 +1,21 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Psicólogos favoritos de los trabajadores · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Psicólogos favoritos de los trabajadores</h1>
+    <p>Trabajadores ordenados por apellido, con sus psicólogos favoritos.</p>
+{% endblock %}
+
+{% block contenido %}
+    {% comment %}Solo se muestra si el usuario está logueado y tiene el permiso; si no, aviso.{% endcomment %}
+    {% if user.is_authenticated and perms.FocoQuest.view_trabajador %}
+    {% for trabajador in trabajadores %}
+        {% include 'parciales/trabajador_favoritos.html' %}
+    {% empty %}
+        <p class="vacio">No hay trabajadores.</p>
+    {% endfor %}
+    {% else %}
+        {% include 'parciales/sin_permiso.html' %}
+    {% endif %}
+{% endblock %}

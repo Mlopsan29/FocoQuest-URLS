@@ -1,0 +1,12 @@
+{# Cabecera con las variables guardadas en la SESIÓN (signals.py): aparece en todas las páginas #}
+<div class="sesion-usuario">
+    {% if user.is_authenticated %}
+        <span><strong>Usuario:</strong> {{ request.session.usuario_nombre }}</span>
+        <span><strong>Rol:</strong> {{ request.session.usuario_rol }}</span>
+        <span><strong>Grupo:</strong> {{ request.session.usuario_grupo }}</span>
+        <span><strong>Perfil:</strong> {{ request.session.usuario_resumen }}</span>
+        <span><strong>Sesión iniciada:</strong> {{ request.session.fecha_login }}</span>
+    {% else %}
+        <span>No has iniciado sesión.</span>
+    {% endif %}
+</div>

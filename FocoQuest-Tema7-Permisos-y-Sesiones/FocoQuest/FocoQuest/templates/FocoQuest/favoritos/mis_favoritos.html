@@ -1,0 +1,39 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Mis favoritos · FocoQuest{% endblock %}
+{% block cabecera %}<h1>Mis psicólogos favoritos</h1><p>Solo se muestran los tuyos.</p>{% endblock %}
+
+{% block contenido %}
+{% if user.is_authenticated and perms.FocoQuest.view_psicologo %}
+<section class="crud-caja crud-formulario">
+    <h2>Añadir un psicólogo</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in formulario %}
+            <div class="crud-campo">
+                {{ campo.label_tag }}
+                {{ campo }}
+                {% for error in campo.errors %}<p class="crud-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <div class="crud-acciones"><button class="crud-boton principal" type="submit">Añadir a favoritos</button></div>
+    </form>
+</section>
+
+{% for psi in favoritos %}
+    <div class="tarjeta {% if forloop.counter|divisibleby:2 %}par{% else %}impar{% endif %}">
+        <h2>{{ psi.nombre_completo }}</h2>
+        <p>{{ psi.modalidad }}{% if psi.precio_sesion %} · {{ psi.precio_sesion }} €/sesión{% endif %} · {{ psi.email }}</p>
+        <p>Especialidades: {% for esp in psi.especialidades.all %}{{ esp.nombre }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</p>
+        <form action="{% url 'favorito_quitar' psi.id %}" method="post">
+            {% csrf_token %}
+            <button class="crud-boton peligro" type="submit">Quitar de favoritos</button>
+        </form>
+    </div>
+{% empty %}
+    <p class="vacio">Todavía no tienes psicólogos favoritos.</p>
+{% endfor %}
+{% else %}
+    {% include 'parciales/sin_permiso.html' %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Ranking de estudiantes · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Ranking: top 3 de estudiantes por XP</h1>
+    <p>Los 3 estudiantes con más experiencia (XP).</p>
+{% endblock %}
+
+{% block contenido %}
+    {% comment %}Solo se muestra si el usuario está logueado y tiene el permiso; si no, aviso.{% endcomment %}
+    {% if user.is_authenticated and perms.FocoQuest.view_estudiante %}
+    {% for estudiante in estudiantes %}
+        {% include 'parciales/estudiante_ranking.html' %}
+    {% empty %}
+        <p class="vacio">No hay estudiantes.</p>
+    {% endfor %}
+    {% else %}
+        {% include 'parciales/sin_permiso.html' %}
+    {% endif %}
+{% endblock %}

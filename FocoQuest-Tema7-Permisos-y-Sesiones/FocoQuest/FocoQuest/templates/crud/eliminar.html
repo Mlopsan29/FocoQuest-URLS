@@ -1,0 +1,26 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}{{ titulo }} · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>{{ titulo }}</h1>
+    <p>Confirmación de eliminación</p>
+{% endblock %}
+
+{% block contenido %}
+{% if user.is_authenticated and permiso in perms %}
+<section class="crud-caja">
+    <p>¿Seguro que quieres eliminar este registro?</p>
+    <p class="crud-objeto-confirmacion"><strong>{{ objeto }}</strong></p>
+    <form method="post" onsubmit="return confirm('Esta acción no se puede deshacer. ¿Quieres continuar?');">
+        {% csrf_token %}
+        <div class="crud-acciones">
+            <button class="crud-boton peligro" type="submit">Sí, eliminar</button>
+            <a class="crud-boton secundario" href="{% url url_volver %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% else %}
+    {% include 'parciales/sin_permiso.html' %}
+{% endif %}
+{% endblock %}

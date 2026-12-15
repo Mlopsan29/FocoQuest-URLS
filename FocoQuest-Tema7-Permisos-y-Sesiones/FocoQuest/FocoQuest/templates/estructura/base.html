@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}FocoQuest{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'FocoQuest/css/estilos.css' %}">
+    <script src="{% static 'FocoQuest/js/script.js' %}" defer></script>
+</head>
+<body>
+    {% include 'estructura/menu.html' %}
+    {% include 'estructura/sesion.html' %}
+
+    <header class="cabecera">
+        <img src="{% static 'FocoQuest/img/logo.png' %}" alt="Logotipo de FocoQuest">
+        <div>
+            {% block cabecera %}
+                <h1>FocoQuest</h1>
+            {% endblock %}
+        </div>
+    </header>
+
+    {% if messages %}
+        <section class="mensajes" aria-live="polite">
+            {% for message in messages %}
+                <div class="mensaje {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <main>
+        {% block contenido %}{% endblock %}
+    </main>
+
+    {% include 'estructura/pie.html' %}
+    <button id="btn-subir" type="button">Subir</button>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Estudiantes de un logro · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Estudiantes que han obtenido un logro</h1>
+    <p>Logro nº {{ id_logro }}</p>
+{% endblock %}
+
+{% block contenido %}
+    {% comment %}Solo se muestra si el usuario está logueado y tiene el permiso; si no, aviso.{% endcomment %}
+    {% if user.is_authenticated and perms.FocoQuest.view_obtencionlogro %}
+    {% for obtencion in obtenciones %}
+        {% include 'parciales/obtencion_estudiante.html' %}
+    {% empty %}
+        <p class="vacio">Este logro no existe o nadie lo ha conseguido todavía.</p>
+    {% endfor %}
+    {% else %}
+        {% include 'parciales/sin_permiso.html' %}
+    {% endif %}
+{% endblock %}

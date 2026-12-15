@@ -1,0 +1,21 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Temarios de un estudiante · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Temarios del estudiante</h1>
+    <p>Estudiante nº {{ id_estudiante }} · {{ temarios|length }} temario{{ temarios|length|pluralize }}</p>
+{% endblock %}
+
+{% block contenido %}
+    {% comment %}Solo se muestra si el usuario está logueado y tiene el permiso; si no, aviso.{% endcomment %}
+    {% if user.is_authenticated and perms.FocoQuest.view_temario %}
+    {% for temario in temarios %}
+        {% include 'parciales/temario_estudiante.html' %}
+    {% empty %}
+        <p class="vacio">Este estudiante no existe o no tiene temarios.</p>
+    {% endfor %}
+    {% else %}
+        {% include 'parciales/sin_permiso.html' %}
+    {% endif %}
+{% endblock %}

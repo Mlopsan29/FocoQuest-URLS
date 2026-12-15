@@ -1,0 +1,21 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Estudiantes destacados · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Estudiantes destacados</h1>
+    <p>Estudiantes con nivel 8 o superior <strong>o</strong> con una racha actual de 10 días o más.</p>
+{% endblock %}
+
+{% block contenido %}
+    {% comment %}Solo se muestra si el usuario está logueado y tiene el permiso; si no, aviso.{% endcomment %}
+    {% if user.is_authenticated and perms.FocoQuest.view_estudiante %}
+    {% for estudiante in estudiantes %}
+        {% include 'parciales/estudiante_destacado.html' %}
+    {% empty %}
+        <p class="vacio">No hay estudiantes destacados.</p>
+    {% endfor %}
+    {% else %}
+        {% include 'parciales/sin_permiso.html' %}
+    {% endif %}
+{% endblock %}

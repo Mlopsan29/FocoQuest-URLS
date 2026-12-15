@@ -1,0 +1,48 @@
+<nav class="menu">
+    <a href="{% url 'index' %}">Inicio</a>
+
+    {% comment %}Cada enlace solo aparece si el usuario tiene el permiso de la vista (perms.<app>.<permiso>){% endcomment %}
+    {% if perms.FocoQuest.view_temario %}
+        <a href="{% if request.user.estudiante %}{% url 'temarios_estudiante' request.user.estudiante.id %}{% else %}{% url 'temarios_estudiante' 1 %}{% endif %}">Temarios</a>
+    {% endif %}
+    {% if perms.FocoQuest.view_psicologo %}
+        <a href="{% url 'psicologos_especialidad' 'Wife between still then.' %}">Especialidad</a>
+        <a href="{% url 'psicologos_modalidad_precio' 'Online' 50 %}">Modalidad y precio</a>
+        <a href="{% url 'psicologos_estadisticas' %}">Estadísticas</a>
+    {% endif %}
+    {% if perms.FocoQuest.view_estudiante %}
+        <a href="{% url 'estudiantes_destacados' %}">Destacados</a>
+        <a href="{% url 'estudiantes_examen_anio' 2025 %}">Exámenes 2025</a>
+        <a href="{% url 'ranking_estudiantes' %}">Ranking</a>
+        <a href="{% url 'estudiantes_sin_logros' %}">Sin logros</a>
+    {% endif %}
+    {% if perms.FocoQuest.view_obtencionlogro %}
+        <a href="{% url 'estudiantes_logro' 10 %}">Logro 10</a>
+    {% endif %}
+    {% if perms.FocoQuest.view_trabajador %}
+        <a href="{% url 'trabajadores_favoritos' %}">Trabajadores</a>
+    {% endif %}
+    {% if perms.FocoQuest.view_temario %}<a href="{% url 'temario_lista' %}">CRUD Temarios</a>{% endif %}
+    {% if perms.FocoQuest.view_sesionestudio %}<a href="{% url 'sesion_lista' %}">CRUD Sesiones</a>{% endif %}
+    {% if perms.FocoQuest.view_registroanimo %}<a href="{% url 'animo_lista' %}">CRUD Ánimo</a>{% endif %}
+    {% if perms.FocoQuest.view_metodoestudio %}<a href="{% url 'metodo_lista' %}">CRUD Métodos</a>{% endif %}
+    {% if perms.FocoQuest.view_tarjeta %}<a href="{% url 'tarjeta_lista' %}">CRUD Tarjetas</a>{% endif %}
+    {% if perms.FocoQuest.view_esquema %}<a href="{% url 'esquema_lista' %}">CRUD Esquemas</a>{% endif %}
+    {% if request.user.estudiante or request.user.trabajador %}
+        <a href="{% url 'mis_favoritos' %}">Mis favoritos</a>
+    {% endif %}
+
+    <span class="menu-acceso">
+        {% if not user.is_authenticated %}
+            <a href="{% url 'login' %}">Login</a>
+            <a class="destacado" href="{% url 'registrar_usuario' %}">Registrarse</a>
+        {% else %}
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+            {# Django 5+ exige POST (con csrf_token) para cerrar sesión #}
+            <form action="{% url 'logout' %}" method="post" class="form-logout">
+                {% csrf_token %}
+                <button type="submit">Desconectarse</button>
+            </form>
+        {% endif %}
+    </span>
+</nav>

@@ -1,0 +1,21 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Estudiantes sin logros · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>Estudiantes sin ningún logro</h1>
+    <p>Estudiantes que todavía no han conseguido ningún logro.</p>
+{% endblock %}
+
+{% block contenido %}
+    {% comment %}Solo se muestra si el usuario está logueado y tiene el permiso; si no, aviso.{% endcomment %}
+    {% if user.is_authenticated and perms.FocoQuest.view_estudiante %}
+    {% for estudiante in estudiantes %}
+        {% include 'parciales/estudiante_sin_logros.html' %}
+    {% empty %}
+        <p class="vacio">Todos los estudiantes tienen al menos un logro.</p>
+    {% endfor %}
+    {% else %}
+        {% include 'parciales/sin_permiso.html' %}
+    {% endif %}
+{% endblock %}

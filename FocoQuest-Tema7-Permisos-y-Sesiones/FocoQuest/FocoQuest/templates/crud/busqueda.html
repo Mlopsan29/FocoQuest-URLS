@@ -1,0 +1,62 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}{{ titulo }} · FocoQuest{% endblock %}
+
+{% block cabecera %}
+    <h1>{{ titulo }}</h1>
+    <p>Combina los tres criterios disponibles. Se aplican conjuntamente.</p>
+{% endblock %}
+
+{% block contenido %}
+{% if user.is_authenticated and permiso in perms %}
+<section class="crud-caja crud-formulario">
+    <form method="get">
+        {% for campo in formulario %}
+            <div class="crud-campo">
+                {{ campo.label_tag }}
+                {{ campo }}
+                {% if campo.help_text %}<small class="crud-ayuda">{{ campo.help_text }}</small>{% endif %}
+                {% for error in campo.errors %}<p class="crud-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        {% if formulario.non_field_errors %}
+            <div class="crud-error-general">
+                {% for error in formulario.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <div class="crud-acciones">
+            <button class="crud-boton principal" type="submit">Buscar</button>
+            <a class="crud-boton secundario" href="{% url url_volver %}">Volver al listado</a>
+        </div>
+    </form>
+</section>
+
+{% if busqueda_realizada and formulario.is_valid %}
+    <section class="crud-caja">
+        <h2>Resultados</h2>
+        {% if objetos %}
+            <div class="crud-lista">
+                {% for objeto in objetos %}
+                    <article class="crud-elemento">
+                        <div class="crud-elemento-contenido">
+                            <h3>{{ objeto }}</h3>
+                            {% if objeto.imagen %}
+                                <a href="{{ objeto.imagen.url }}" target="_blank" rel="noopener">
+                                    <img class="crud-imagen" src="{{ objeto.imagen.url }}" alt="Imagen de {{ objeto }}">
+                                </a>
+                            {% elif objeto.imagen_url %}
+                                <a href="{{ objeto.imagen_url }}" target="_blank" rel="noopener">Ver imagen enlazada</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="crud-vacio">No se han encontrado registros con esos criterios.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% else %}
+    {% include 'parciales/sin_permiso.html' %}
+{% endif %}
+{% endblock %}
